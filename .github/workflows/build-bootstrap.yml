@@ -39,6 +39,13 @@ jobs:
           new = 'echo "deb [trusted=yes] https://mythronix24.github.io/neuron-termux-repo/ stable main"'
           assert old in txt, "Expected sources.list line in apt/build.sh"
           apt_build.write_text(txt.replace(old, new, 1))
+
+          bs = Path("scripts/build-bootstraps.sh")
+          bs_txt = bs.read_text()
+          old_mv = 'mv -f "${BOOTSTRAP_TMPDIR}/bootstrap-${1}.zip" "$TERMUX_PACKAGES_DIRECTORY/"'
+          new_mv = 'mkdir -p "$TERMUX_PACKAGES_DIRECTORY/output" && mv -f "${BOOTSTRAP_TMPDIR}/bootstrap-${1}.zip" "$TERMUX_PACKAGES_DIRECTORY/output/"'
+          assert old_mv in bs_txt, "Expected mv line in scripts/build-bootstraps.sh"
+          bs.write_text(bs_txt.replace(old_mv, new_mv, 1))
           PY
 
       - name: Pull Termux builder container
@@ -77,7 +84,7 @@ jobs:
             ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures "${{ github.event.inputs.arch }}"
           fi
           mkdir -p ../out-release ../out-debs
-          cp -f bootstrap-*.zip ../out-release/
+          cp -f output/bootstrap-*.zip ../out-release/
           find output -maxdepth 2 -name '*.deb' -exec cp -f {} ../out-debs/ \; || true
           ls -lh ../out-release/
           echo "Built deb count: $(ls -1 ../out-debs | wc -l)"
