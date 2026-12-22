@@ -45,6 +45,22 @@ jobs:
         run: |
           cd termux-packages
           ./scripts/run-docker.sh true
+          ./scripts/run-docker.sh bash -c 'mkdir -p ~/.gradle/init.d && cat > ~/.gradle/init.d/mirror.gradle << "EOF"
+allprojects {
+  buildscript {
+    repositories.all { repo ->
+      if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+        repo.setUrl("https://maven-central.storage-download.googleapis.com/maven2")
+      }
+    }
+  }
+  repositories.all { repo ->
+    if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+      repo.setUrl("https://maven-central.storage-download.googleapis.com/maven2")
+    }
+  }
+}
+EOF'
 
       - name: Free runner disk space
         run: |
