@@ -63,13 +63,14 @@ jobs:
           ./scripts/run-docker.sh ./build-package.sh -f -a "${{ github.event.inputs.arch }}" ${{ github.event.inputs.packages }}
           mkdir -p ../out-debs
           find output -maxdepth 2 -name '*.deb' -exec cp -f {} ../out-debs/ \; || true
+          tar -cf ../out-debs.tar -C ../out-debs .
           echo "Built deb count: $(ls -1 ../out-debs | wc -l)"
 
       - name: Upload built debs
         uses: actions/upload-artifact@v4
         with:
           name: extra-debs-${{ github.event.inputs.arch }}
-          path: out-debs/*.deb
+          path: out-debs.tar
 
   merge-apt-repo:
     needs: build-pkg
@@ -84,7 +85,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: extra-debs-${{ github.event.inputs.arch }}
-          path: new-debs
+          path: ${{ runner.temp }}/dist-in
 
       - name: Merge into gh-pages APT repo
         run: |
@@ -99,9 +100,9 @@ jobs:
           fi
           mkdir -p merged-debs apt-out
           [ -d pool ] && find pool -name '*.deb' -exec mv -n {} merged-debs/ \; 2>/dev/null || true
-          find new-debs -name '*.deb' -exec cp -f {} merged-debs/ \; 2>/dev/null || true
+          find "${{ runner.temp }}/dist-in" -name 'out-debs.tar' -exec tar -xf {} -C merged-debs/ \;
           termux-apt-repo merged-debs/ apt-out/ stable main
-          rm -rf dists pool merged-debs new-debs
+          rm -rf dists pool merged-debs
           cp -r apt-out/* .
           rm -rf apt-out
           touch .nojekyll

@@ -86,7 +86,8 @@ jobs:
           mkdir -p ../out-release ../out-debs
           cp -f output/bootstrap-*.zip ../out-release/
           find output -maxdepth 2 -name '*.deb' -exec cp -f {} ../out-debs/ \; || true
-          ls -lh ../out-release/
+          tar -cf ../out-debs.tar -C ../out-debs .
+          ls -lh ../out-release/ ../out-debs.tar
           echo "Built deb count: $(ls -1 ../out-debs | wc -l)"
 
       - name: Upload build artifacts
@@ -95,7 +96,7 @@ jobs:
           name: neuron-termux-${{ github.event.inputs.arch }}
           path: |
             out-release/*.zip
-            out-debs/*.deb
+            out-debs.tar
 
   publish-repo:
     needs: build-bootstrap
@@ -111,14 +112,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: neuron-termux-${{ github.event.inputs.arch }}
-          path: dist-in
+          path: ${{ runner.temp }}/dist-in
 
       - name: Publish bootstrap to latest GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create latest --title "Neuron Native Termux Bootstrap" --notes "Automated native com.neuron.ai Termux bootstrap & packages (${{ github.event.inputs.arch }})." || true
-          gh release upload latest dist-in/out-release/bootstrap-*.zip --clobber
+          find "${{ runner.temp }}/dist-in" -name 'bootstrap-*.zip' -exec gh release upload latest {} --clobber \;
 
       - name: Build & deploy APT repository to gh-pages
         env:
@@ -135,9 +136,9 @@ jobs:
           fi
           mkdir -p existing-debs apt-out
           [ -d pool ] && find pool -name '*.deb' -exec mv -n {} existing-debs/ \; 2>/dev/null || true
-          find dist-in/out-debs -name '*.deb' -exec cp -f {} existing-debs/ \; 2>/dev/null || true
+          find "${{ runner.temp }}/dist-in" -name 'out-debs.tar' -exec tar -xf {} -C existing-debs/ \;
           termux-apt-repo existing-debs/ apt-out/ stable main
-          rm -rf dists pool existing-debs dist-in termux-packages out-release out-debs
+          rm -rf dists pool existing-debs termux-packages out-release out-debs out-debs.tar
           cp -r apt-out/* .
           rm -rf apt-out
           touch .nojekyll
