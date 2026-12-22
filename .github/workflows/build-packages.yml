@@ -57,6 +57,9 @@ jobs:
       - name: Build requested packages
         run: |
           cd termux-packages
+          chmod 777 .
+          mkdir -p output
+          chmod 777 output
           ./scripts/run-docker.sh ./build-package.sh -f -a "${{ github.event.inputs.arch }}" ${{ github.event.inputs.packages }}
           mkdir -p ../out-debs
           find output -maxdepth 2 -name '*.deb' -exec cp -f {} ../out-debs/ \; || true
@@ -95,7 +98,7 @@ jobs:
             git rm -rf . 2>/dev/null || true
           fi
           mkdir -p merged-debs apt-out
-          find . -maxdepth 6 -name '*.deb' -exec mv -n {} merged-debs/ \; 2>/dev/null || true
+          [ -d pool ] && find pool -name '*.deb' -exec mv -n {} merged-debs/ \; 2>/dev/null || true
           find new-debs -name '*.deb' -exec cp -f {} merged-debs/ \; 2>/dev/null || true
           termux-apt-repo merged-debs/ apt-out/ stable main
           rm -rf dists pool merged-debs new-debs

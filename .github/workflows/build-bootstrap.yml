@@ -67,6 +67,9 @@ jobs:
       - name: Build native com.neuron.ai bootstrap
         run: |
           cd termux-packages
+          chmod 777 .
+          mkdir -p output
+          chmod 777 output
           EXTRA="${{ github.event.inputs.extra_packages }}"
           if [ -n "$EXTRA" ]; then
             ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures "${{ github.event.inputs.arch }}" --add "$EXTRA"
@@ -74,7 +77,7 @@ jobs:
             ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures "${{ github.event.inputs.arch }}"
           fi
           mkdir -p ../out-release ../out-debs
-          cp bootstrap-*.zip ../out-release/
+          cp -f bootstrap-*.zip ../out-release/
           find output -maxdepth 2 -name '*.deb' -exec cp -f {} ../out-debs/ \; || true
           ls -lh ../out-release/
           echo "Built deb count: $(ls -1 ../out-debs | wc -l)"
@@ -124,7 +127,7 @@ jobs:
             git rm -rf . 2>/dev/null || true
           fi
           mkdir -p existing-debs apt-out
-          find . -maxdepth 6 -name '*.deb' -exec mv -n {} existing-debs/ \; 2>/dev/null || true
+          [ -d pool ] && find pool -name '*.deb' -exec mv -n {} existing-debs/ \; 2>/dev/null || true
           find dist-in/out-debs -name '*.deb' -exec cp -f {} existing-debs/ \; 2>/dev/null || true
           termux-apt-repo existing-debs/ apt-out/ stable main
           rm -rf dists pool existing-debs dist-in termux-packages out-release out-debs
@@ -137,3 +140,4 @@ jobs:
           git add -A
           git commit -m "Publish APT repo (${{ github.event.inputs.arch }})" || true
           git push -u origin gh-pages --force
+          gh api repos/${{ github.repository }}/pages -X POST -f "source[branch]=gh-pages" -f "source[path]=/" || true
