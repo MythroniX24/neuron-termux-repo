@@ -56,9 +56,9 @@ jobs:
           cd termux-packages
           EXTRA="${{ github.event.inputs.extra_packages }}"
           if [ -n "$EXTRA" ]; then
-            ./scripts/run-docker.sh ./scripts/build-bootstraps.sh -f --architectures "${{ github.event.inputs.arch }}" --add "$EXTRA"
+            ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures "${{ github.event.inputs.arch }}" --add "$EXTRA"
           else
-            ./scripts/run-docker.sh ./scripts/build-bootstraps.sh -f --architectures "${{ github.event.inputs.arch }}"
+            ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures "${{ github.event.inputs.arch }}"
           fi
           mkdir -p ../out-release ../out-debs
           cp bootstrap-*.zip ../out-release/
