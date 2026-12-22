@@ -10,7 +10,7 @@ on:
       extra_packages:
         description: "Comma-separated extra packages baked into bootstrap"
         required: false
-        default: "git,nano,jq,openssh,tmux,unzip,python"
+        default: "git,nano,jq,unzip,python"
 
 permissions:
   contents: write
