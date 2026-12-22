@@ -35,6 +35,19 @@ jobs:
         run: |
           cd termux-packages
           ./scripts/run-docker.sh true
+          ./scripts/run-docker.sh python3 -c '
+          import pathlib
+          p = pathlib.Path.home() / ".gradle/init.d"
+          p.mkdir(parents=True, exist_ok=True)
+          (p / "mirror.gradle").write_text(
+              "allprojects {\n"
+              "  buildscript {\n"
+              "    repositories.all { r -> if (r.hasProperty(\"url\") && r.url.toString().contains(\"repo.maven.apache.org\")) r.setUrl(\"https://maven-central.storage-download.googleapis.com/maven2\") }\n"
+              "  }\n"
+              "  repositories.all { r -> if (r.hasProperty(\"url\") && r.url.toString().contains(\"repo.maven.apache.org\")) r.setUrl(\"https://maven-central.storage-download.googleapis.com/maven2\") }\n"
+              "}\n"
+          )
+          '
 
       - name: Free runner disk space
         run: |
