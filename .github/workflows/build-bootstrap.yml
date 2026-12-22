@@ -1,0 +1,126 @@
+name: Build Native Neuron Termux Bootstrap
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "Target architecture (aarch64 or x86_64)"
+        required: true
+        default: "aarch64"
+      extra_packages:
+        description: "Comma-separated extra packages baked into bootstrap"
+        required: false
+        default: "git,nano,jq,openssh,tmux,unzip,python"
+
+permissions:
+  contents: write
+
+jobs:
+  build-bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Clone termux-packages
+        run: |
+          git clone --depth 1 https://github.com/termux/termux-packages.git termux-packages
+
+      - name: Configure com.neuron.ai prefix and APT source
+        run: |
+          cd termux-packages
+          sed -i 's/^TERMUX_APP__PACKAGE_NAME=.*/TERMUX_APP__PACKAGE_NAME="com.neuron.ai"/' scripts/properties.sh
+          sed -i 's/^TERMUX_APP__NAMESPACE=.*/TERMUX_APP__NAMESPACE="com.neuron.ai"/' scripts/properties.sh
+          sed -i 's/^TERMUX_APP__NAME=.*/TERMUX_APP__NAME="Neuron"/' scripts/properties.sh
+
+          python3 - <<'PY'
+          from pathlib import Path
+          apt_build = Path("packages/apt/build.sh")
+          txt = apt_build.read_text()
+          old = 'echo "deb https://packages-cf.termux.dev/apt/termux-main/ stable main"'
+          new = 'echo "deb [trusted=yes] https://mythronix24.github.io/neuron-termux-repo/ stable main"'
+          assert old in txt, "Expected sources.list line in apt/build.sh"
+          apt_build.write_text(txt.replace(old, new, 1))
+          PY
+
+      - name: Pull Termux builder container
+        run: |
+          cd termux-packages
+          ./scripts/run-docker.sh true
+
+      - name: Free runner disk space
+        run: |
+          cd termux-packages
+          ./scripts/free-space.sh
+
+      - name: Build native com.neuron.ai bootstrap
+        run: |
+          cd termux-packages
+          EXTRA="${{ github.event.inputs.extra_packages }}"
+          if [ -n "$EXTRA" ]; then
+            ./scripts/run-docker.sh ./scripts/build-bootstraps.sh -f --architectures "${{ github.event.inputs.arch }}" --add "$EXTRA"
+          else
+            ./scripts/run-docker.sh ./scripts/build-bootstraps.sh -f --architectures "${{ github.event.inputs.arch }}"
+          fi
+          mkdir -p ../out-release ../out-debs
+          cp bootstrap-*.zip ../out-release/
+          find output -maxdepth 2 -name '*.deb' -exec cp -f {} ../out-debs/ \; || true
+          ls -lh ../out-release/
+          echo "Built deb count: $(ls -1 ../out-debs | wc -l)"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: neuron-termux-${{ github.event.inputs.arch }}
+          path: |
+            out-release/*.zip
+            out-debs/*.deb
+
+  publish-repo:
+    needs: build-bootstrap
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: neuron-termux-${{ github.event.inputs.arch }}
+          path: dist-in
+
+      - name: Publish bootstrap to latest GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create latest --title "Neuron Native Termux Bootstrap" --notes "Automated native com.neuron.ai Termux bootstrap & packages (${{ github.event.inputs.arch }})." || true
+          gh release upload latest dist-in/out-release/bootstrap-*.zip --clobber
+
+      - name: Build & deploy APT repository to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip3 install --user --break-system-packages termux-apt-repo
+          export PATH="$HOME/.local/bin:$PATH"
+          git fetch origin gh-pages 2>/dev/null || true
+          if git show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+            git checkout -B gh-pages origin/gh-pages
+          else
+            git checkout --orphan gh-pages
+            git rm -rf . 2>/dev/null || true
+          fi
+          mkdir -p existing-debs apt-out
+          find . -maxdepth 6 -name '*.deb' -exec mv -n {} existing-debs/ \; 2>/dev/null || true
+          find dist-in/out-debs -name '*.deb' -exec cp -f {} existing-debs/ \; 2>/dev/null || true
+          termux-apt-repo existing-debs/ apt-out/ stable main
+          rm -rf dists pool existing-debs dist-in termux-packages out-release out-debs
+          cp -r apt-out/* .
+          rm -rf apt-out
+          touch .nojekyll
+          echo "<h1>Neuron AI Native Termux APT Repo (com.neuron.ai)</h1>" > index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish APT repo (${{ github.event.inputs.arch }})" || true
+          git push -u origin gh-pages --force

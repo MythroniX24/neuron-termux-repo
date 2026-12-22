@@ -1,0 +1,97 @@
+name: Build Additional Termux Packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Space-separated Termux package names to build for com.neuron.ai"
+        required: true
+        default: "nodejs-lts"
+      arch:
+        description: "Target architecture (aarch64 or x86_64)"
+        required: true
+        default: "aarch64"
+
+permissions:
+  contents: write
+
+jobs:
+  build-pkg:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Clone termux-packages
+        run: |
+          git clone --depth 1 https://github.com/termux/termux-packages.git termux-packages
+
+      - name: Configure com.neuron.ai prefix
+        run: |
+          cd termux-packages
+          sed -i 's/^TERMUX_APP__PACKAGE_NAME=.*/TERMUX_APP__PACKAGE_NAME="com.neuron.ai"/' scripts/properties.sh
+          sed -i 's/^TERMUX_APP__NAMESPACE=.*/TERMUX_APP__NAMESPACE="com.neuron.ai"/' scripts/properties.sh
+          sed -i 's/^TERMUX_APP__NAME=.*/TERMUX_APP__NAME="Neuron"/' scripts/properties.sh
+
+      - name: Pull Termux builder container
+        run: |
+          cd termux-packages
+          ./scripts/run-docker.sh true
+
+      - name: Free runner disk space
+        run: |
+          cd termux-packages
+          ./scripts/free-space.sh
+
+      - name: Build requested packages
+        run: |
+          cd termux-packages
+          ./scripts/run-docker.sh ./build-package.sh -f -a "${{ github.event.inputs.arch }}" ${{ github.event.inputs.packages }}
+          mkdir -p ../out-debs
+          find output -maxdepth 2 -name '*.deb' -exec cp -f {} ../out-debs/ \; || true
+          echo "Built deb count: $(ls -1 ../out-debs | wc -l)"
+
+      - name: Upload built debs
+        uses: actions/upload-artifact@v4
+        with:
+          name: extra-debs-${{ github.event.inputs.arch }}
+          path: out-debs/*.deb
+
+  merge-apt-repo:
+    needs: build-pkg
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download built debs
+        uses: actions/download-artifact@v4
+        with:
+          name: extra-debs-${{ github.event.inputs.arch }}
+          path: new-debs
+
+      - name: Merge into gh-pages APT repo
+        run: |
+          pip3 install --user --break-system-packages termux-apt-repo
+          export PATH="$HOME/.local/bin:$PATH"
+          git fetch origin gh-pages 2>/dev/null || true
+          if git show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+            git checkout -B gh-pages origin/gh-pages
+          else
+            git checkout --orphan gh-pages
+            git rm -rf . 2>/dev/null || true
+          fi
+          mkdir -p merged-debs apt-out
+          find . -maxdepth 6 -name '*.deb' -exec mv -n {} merged-debs/ \; 2>/dev/null || true
+          find new-debs -name '*.deb' -exec cp -f {} merged-debs/ \; 2>/dev/null || true
+          termux-apt-repo merged-debs/ apt-out/ stable main
+          rm -rf dists pool merged-debs new-debs
+          cp -r apt-out/* .
+          rm -rf apt-out
+          touch .nojekyll
+          echo "<h1>Neuron AI Native Termux APT Repo (com.neuron.ai)</h1>" > index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add packages: ${{ github.event.inputs.packages }}" || true
+          git push -u origin gh-pages --force
