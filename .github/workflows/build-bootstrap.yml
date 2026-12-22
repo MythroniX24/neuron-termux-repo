@@ -45,22 +45,19 @@ jobs:
         run: |
           cd termux-packages
           ./scripts/run-docker.sh true
-          ./scripts/run-docker.sh bash -c 'mkdir -p ~/.gradle/init.d && cat > ~/.gradle/init.d/mirror.gradle << "EOF"
-allprojects {
-  buildscript {
-    repositories.all { repo ->
-      if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
-        repo.setUrl("https://maven-central.storage-download.googleapis.com/maven2")
-      }
-    }
-  }
-  repositories.all { repo ->
-    if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
-      repo.setUrl("https://maven-central.storage-download.googleapis.com/maven2")
-    }
-  }
-}
-EOF'
+          ./scripts/run-docker.sh python3 -c '
+          import pathlib
+          p = pathlib.Path.home() / ".gradle/init.d"
+          p.mkdir(parents=True, exist_ok=True)
+          (p / "mirror.gradle").write_text(
+              "allprojects {\n"
+              "  buildscript {\n"
+              "    repositories.all { r -> if (r.hasProperty(\"url\") && r.url.toString().contains(\"repo.maven.apache.org\")) r.setUrl(\"https://maven-central.storage-download.googleapis.com/maven2\") }\n"
+              "  }\n"
+              "  repositories.all { r -> if (r.hasProperty(\"url\") && r.url.toString().contains(\"repo.maven.apache.org\")) r.setUrl(\"https://maven-central.storage-download.googleapis.com/maven2\") }\n"
+              "}\n"
+          )
+          '
 
       - name: Free runner disk space
         run: |
