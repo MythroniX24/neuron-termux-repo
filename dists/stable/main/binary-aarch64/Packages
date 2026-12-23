@@ -227,6 +227,23 @@ SHA1: c10c6eade44e1dcfd7963469e72fa89cc58fe300
 SHA256: 12dccd6db893ee56a2a11dd8474bd2d4f24a2a23b12d76856810a4464e510077
 SHA512: 3bb3caba81cf33381608ca1fd2b342d9cea09ee3718718be36fe6d8f39a34a5459785b36f2af641c97ffa3f2825dccc5b2e3713d212647031ed1f3b8f9e235ce
 
+Package: c-ares
+Architecture: aarch64
+Installed-Size: 1116
+Maintainer: @termux
+Version: 1.34.9
+Homepage: https://c-ares.org/
+Breaks: c-ares-dev
+Depends: resolv-conf
+Replaces: c-ares-dev
+Description: Library for asynchronous DNS requests (including name resolves)
+Filename: dists/stable/main/binary-aarch64/c-ares_1.34.9_aarch64.deb
+Size: 200136
+MD5Sum: 2916b5b10736debc78deb1f97c5b1afc
+SHA1: 9468424ef1ffebda572a29c7afb91cbb0f779339
+SHA256: f295eb82fe2ac54b1ba85d059090bd2ff971057b5e8e47781b769f03c5c1059b
+SHA512: 934fa1385d2d0bdefbfc02bf8b7ff8b2d726d25ee31852647c820c0d9875cae3203d2fc7e4ffe78e45fe2a3d64ccf28d62f0b62977bec0ce806fac3aaadf26e5
+
 Package: command-not-found
 Architecture: aarch64
 Installed-Size: 88
@@ -2766,11 +2783,11 @@ Homepage: https://invisible-island.net/ncurses/
 Depends: ncurses (= 6.6.20260307+really6.5.20250830)
 Description: Static libraries for ncurses
 Filename: dists/stable/main/binary-aarch64/ncurses-static_6.6.20260307+really6.5.20250830_aarch64.deb
-Size: 153952
-MD5Sum: f5f25d137f6ab8a2f4a94809bd98c46f
-SHA1: 98ac0fad9472177c35590b74f9a4489ded913f47
-SHA256: 3d314dd45aa7103f7f3969282b513341d61016fbcf28727fdf19946fe506d276
-SHA512: 43036d0df26db4524cd408ba782d301e7944b0ed2c1104d7d7980fffefd6fe076ad0b4777516972894589a35449414ed0daf4b86f51237a3703535ae14b68764
+Size: 154216
+MD5Sum: a1ae8849da2ce3d47d56963937ad0707
+SHA1: 681265e03bd008fe51dc36d3d1fcd413c7806d73
+SHA256: 0f9ff8258ac24e85eeedb72713fd330a6c1f115b292533f93a17e0bfde4a05e0
+SHA512: a29ac61194a134139ea7e538563d2622cb34110d46f20672b1315ab8b4bbb3bab4a5a47359f290b7b1a20c2a8da22979071ef60e1c560b4c6ac442f0c9a95ca4
 
 Package: ncurses-ui-libs-static
 Architecture: aarch64
@@ -2781,11 +2798,11 @@ Homepage: https://invisible-island.net/ncurses/
 Depends: ncurses-ui-libs, ncurses (= 6.6.20260307+really6.5.20250830)
 Description: Static libraries for terminal user interfaces based on ncurses
 Filename: dists/stable/main/binary-aarch64/ncurses-ui-libs-static_6.6.20260307+really6.5.20250830_aarch64.deb
-Size: 39532
-MD5Sum: daaa70f6305722b8d0a5f18b8590321e
-SHA1: beba4df7d884608d8c6c4a80739ba9b8ed856938
-SHA256: bff233f63c592bb1549ee82e0a6bfda690918a03bed06594abaff1658b5da4f7
-SHA512: ee29018c027cf43e536c6b771f961bd0e568d3ae5d9689f7776251478981059696b2bf38230f8da4b433abb1e5f78275c49ad9f65f6afc7135f48fa95a4176bc
+Size: 39564
+MD5Sum: 63fa6512f55c06fa0ce502c0826c09c2
+SHA1: c3c7bcc9c7b6d2dd44fb215526970baa180dcc06
+SHA256: 970cf6b32f99b62dfc049a4dca33c4ce5f628842dd7ddf115e96c047c3c3ea12
+SHA512: d71e347d17636e8dcaf6b686e37d2f98a6f220e44b2d318d34a398adeefcefdf2c824c42c9e8b0addcf5dcc5a9017dcf121bf5e3ef20cd0068b6386b6d383dcf
 
 Package: ncurses-ui-libs
 Architecture: aarch64
@@ -2821,7 +2838,7 @@ SHA512: 37651830042d68a29db6773f90e02a3a4878b31d8fc9e946722a7ca249eb6dfb78f9300e
 
 Package: ncurses
 Architecture: aarch64
-Installed-Size: 1604
+Installed-Size: 1600
 Maintainer: @termux
 Version: 6.6.20260307+really6.5.20250830
 Homepage: https://invisible-island.net/ncurses/
@@ -2830,10 +2847,10 @@ Replaces: ncurses-dev, ncurses-utils (<< 6.1.20190511-4)
 Description: Library for text-based user interfaces in a terminal-independent manner
 Filename: dists/stable/main/binary-aarch64/ncurses_6.6.20260307+really6.5.20250830_aarch64.deb
 Size: 558040
-MD5Sum: 8c021abd88242fadcbee62e2e74a0e34
-SHA1: 16447a1db2bd7144bc5b6eb5f3985d564a836e4c
-SHA256: 3f02bf3a870e1b106c840f94a29e118c80d8aaad48551e0f4b795543bd8ffd0e
-SHA512: b79915ebc3e91f86ce1866c0f6f4169e44229dbebbb91b38b1c085e5e6eeded59f9b6abae52fc406f226e9eaa94173ec1ffb9660ab813f566737d09f95880cb2
+MD5Sum: 1b0854e0bf31a8fd97cd384bf762bf6e
+SHA1: 0ec21a61f403d04e31352517d23cc0f870b4ff7b
+SHA256: 57f56dcb598d2000de23197618e41e321eb5a77e640a28cbb12594b01fd299c3
+SHA512: 6a5a474be08d276299e39c2dd2103f336f0b823e032908de2ad3d6bf95a698b0f5acaa48971249a3658ab6f32d1dffba784eaafb4be3625a16f3d2c78f020466
 
 Package: net-tools
 Architecture: aarch64
@@ -2863,6 +2880,26 @@ MD5Sum: bff03efda2e5905a65af6789bb4763a1
 SHA1: ee7d4a5450d7c9d5b6961c7d44c94b0ac8578f07
 SHA256: 6409dac8bc12a4a9551b7ce9f06936948ad1b8e76b20fdd73fec433ddae9fd2d
 SHA512: fe2ae1f9f126d4e516c3d52b473718010c1ae8a94917978852f32c39a6e54ec22479cb654646da933da344450205e9b8d2233ec704c8617fb590ea69d71bdb5e
+
+Package: nodejs-lts
+Architecture: aarch64
+Installed-Size: 47996
+Maintainer: Yaksh Bariya <thunder-coding@termux.dev>
+Version: 24.24.0-1
+Homepage: https://nodejs.org/
+Breaks: nodejs-dev
+Depends: libc++, openssl, c-ares, libicu, libsqlite, zlib
+Conflicts: nodejs, nodejs-current
+Recommends: npm
+Replaces: nodejs-current, nodejs-dev
+Suggests: clang, make, pkg-config, python
+Description: Open Source, cross-platform JavaScript runtime environment
+Filename: dists/stable/main/binary-aarch64/nodejs-lts_24.24.0-1_aarch64.deb
+Size: 10031144
+MD5Sum: 1d5a6c59246a9e8cfdf3ebe88537a82f
+SHA1: 33cd90349eb58447630117fc3d1d4150f43cf9b7
+SHA256: 1659cfb197315e8a9ab61fd33a01bd47b9d39ec7f11a413be488a1ceb6c98d8f
+SHA512: 518bf8fa9ed3db29e38346cdc0324942c869b589ad1dbe7bb4722af981e280c601cca365c7cb3bdc80bab5db5322f3ceb6b5a435e9986a165ef77dbff2569af0
 
 Package: oniguruma-static
 Architecture: aarch64
@@ -3401,7 +3438,7 @@ SHA512: 2c83f172d26159da76f352be1979937fdabffc4670e35a861fbfdcdec6de3d12f28a13be
 
 Package: tcl
 Architecture: aarch64
-Installed-Size: 8524
+Installed-Size: 8520
 Maintainer: @termux
 Version: 9.1.0
 Homepage: https://www.tcl-lang.org/
@@ -3411,10 +3448,10 @@ Replaces: tcl-dev, tcl-static
 Description: Powerful but easy to learn dynamic programming language
 Filename: dists/stable/main/binary-aarch64/tcl_9.1.0_aarch64.deb
 Size: 2576732
-MD5Sum: 16ca1639fb7587f588e8f34ec2918bda
-SHA1: 7ea015ef07ebb3a45591b3b5374a6aade9b43075
-SHA256: a4b9199a9d58a20016ae5c47c32a33b863d2d81083bf34065c59ca73137d00f9
-SHA512: 8993cf853ee948bc7b396fdce184cab2742ed491fde7e43bb4171c885c8a23ccfa650074daf1078f660199b9613e2b9fa9937aa710d7e0417b4065f1f519a4b7
+MD5Sum: 88ba1a355248a0d873d127ba0325003b
+SHA1: 8774ba1c1f5ee6254dfc139a71051b5eaac0d358
+SHA256: 88878a14516b051e75174096c820b384ddb363e75558e18b8997193b506034ff
+SHA512: 53cad9fc9694eb787259c9b1732511f361fb4aae4600e5be2e96fc4acfe0e2d6afc473fb7c40b998c1852b0a9d2bab6af09cc8fe10f2f76de366468ddd732057
 
 Package: termux-am-socket
 Architecture: aarch64
