@@ -135,7 +135,7 @@ jobs:
             git rm -rf . 2>/dev/null || true
           fi
           mkdir -p existing-debs apt-out
-          [ -d pool ] && find pool -name '*.deb' -exec mv -n {} existing-debs/ \; 2>/dev/null || true
+          find dists pool -name '*.deb' -exec mv -n {} existing-debs/ \; 2>/dev/null || true
           find "${{ runner.temp }}/dist-in" -name 'out-debs.tar' -exec tar -xf {} -C existing-debs/ \;
           termux-apt-repo existing-debs/ apt-out/ stable main
           rm -rf dists pool existing-debs termux-packages out-release out-debs out-debs.tar
